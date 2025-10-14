@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz do Grêmio - Teste seus conhecimentos Tricolores!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Background Arena Image Container */
+        .arena-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(135deg, #000000 0%, #0a1628 50%, #1e3a8a 100%);
+        }
+
+        .arena-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('/placeholder.svg?height=1080&width=1920');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.15;
+            filter: blur(2px);
+        }
+
+        .arena-background::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 0%, rgba(0, 0, 0, 0.8) 100%);
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5),
+                        0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+        }
+
+        .glass-card-dark {
+            background: rgba(10, 22, 40, 0.85);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            box-shadow: 0 25px 80px rgba(59, 130, 246, 0.3),
+                        0 0 0 1px rgba(59, 130, 246, 0.1) inset;
+        }
+
+        /* Shield Container */
+        .shield-container {
+            width: 120px;
+            height: 140px;
+            margin: 0 auto;
+            position: relative;
+            filter: drop-shadow(0 10px 40px rgba(59, 130, 246, 0.6));
+        }
+
+        .shield-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            height: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+            border-radius: 12px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Option Buttons */
+        .option-btn {
+            background: white;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            padding: 20px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #3b82f6;
+            transform: translateX(8px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+        }
+
+        .option-btn:hover:not(:disabled)::before {
+            left: 100%;
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border-color: #10b981;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+            animation: correctPulse 0.6s ease-out;
+        }
+
+        .option-btn.incorrect {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border-color: #ef4444;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
+            animation: shake 0.5s ease-out;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Score Badge */
+        .score-badge {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 18px;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+            display: inline-block;
+        }
+
+        /* Explanation Box */
+        .explanation-box {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(147, 197, 253, 0.1) 100%);
+            border-left: 4px solid #3b82f6;
+            border-radius: 12px;
+            padding: 20px;
+            color: #1e293b;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Next Button */
+        .next-btn {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .next-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .next-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Results Trophy */
+        .trophy-icon {
+            font-size: 80px;
+            animation: trophyBounce 1s ease-out;
+        }
+
+        @keyframes trophyBounce {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.2) rotate(-5deg); }
+            50% { transform: scale(0.9) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-3deg); }
+        }
+
+        /* Fade In Animation */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header Glow Effect */
+        .header-glow {
+            text-shadow: 0 0 40px rgba(59, 130, 246, 0.8),
+                         0 0 80px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .shield-container {
+                width: 90px;
+                height: 105px;
+            }
+            
+            .option-btn {
+                padding: 16px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+     
+    <div class="arena-background"></div>
+
+     Content 
+    <div class="content-wrapper p-4 md:p-8">
+        <div class="max-w-4xl mx-auto">
+             Header with Shield 
+            <div class="text-center mb-8 fade-in">
+                 
+                <div class="shield-container mb-6">
+                    <img 
+                        src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Gremio_logo.svg/859px-Gremio_logo.svg.png" 
+                        alt="" 
+                        class="shield-image"
+                    />
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl font-black text-white mb-4 header-glow">
+                    QUIZ DO GRÊMIO
+                </h1>
+                <p class="text-xl md:text-2xl text-blue-200 font-semibold">
+                    Teste seus conhecimentos sobre o Imortal Tricolor
+                </p>
+            </div>
+
+             
+            <div id="quizContainer" class="glass-card p-6 md:p-10 fade-in">
+                 
+                <div class="mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="text-sm font-semibold text-gray-600">
+                            Pergunta <span id="currentQuestion" class="text-blue-600 text-lg">1</span> 
+                            de <span id="totalQuestions" class="text-lg">30</span>
+                        </div>
+                        <div class="score-badge">
+                            <span id="currentScore">0</span> pontos
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div id="progressBar" class="progress-bar" style="width: 3.33%"></div>
+                    </div>
+                </div>
+
+                 
+                <div id="questionContainer" class="mb-6">
+                    <h2 id="questionText" class="text-2xl md:text-3xl font-bold text-gray-900 mb-8 leading-tight"></h2>
+                    <div id="optionsContainer" class="space-y-4"></div>
+                </div>
+
+                 
+                <div id="explanationContainer" class="hidden mt-8">
+                    <div class="explanation-box">
+                        <div class="flex items-start gap-3">
+                            <span class="text-2xl">💡</span>
+                            <p id="explanationText" class="flex-1 font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+
+                 
+                <button id="nextBtn" class="hidden mt-8 w-full next-btn">
+                    <span class="relative z-10">Próxima Pergunta →</span>
+                </button>
+            </div>
+
+             
+            <div id="resultsContainer" class="hidden glass-card-dark p-8 md:p-12 text-center fade-in">
+                 
+                <div class="shield-container mb-6" style="width: 80px; height: 95px;">
+                    <img 
+                        src="/placeholder.svg?height=190&width=160" 
+                        alt="Escudo do Grêmio" 
+                        class="shield-image"
+                    />
+                </div>
+
+                <div class="trophy-icon mb-6">🏆</div>
+                
+                <h2 class="text-4xl md:text-5xl font-black text-white mb-6">
+                    QUIZ FINALIZADO!
+                </h2>
+                
+                <div class="mb-8">
+                    <div class="text-7xl md:text-8xl font-black text-blue-400 mb-2">
+                        <span id="finalScore">0</span><span class="text-white">/</span><span id="finalTotal">30</span>
+                    </div>
+                    <p class="text-xl text-blue-200 font-semibold">pontos conquistados</p>
+                </div>
+                
+                <div id="resultMessage" class="text-2xl md:text-3xl font-bold text-white mb-10 px-4"></div>
+                
+                <button onclick="location.reload()" class="next-btn">
+                    <span class="relative z-10">🔄 Jogar Novamente</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Em que ano o Grêmio foi fundado?",
+                options: ["1903", "1909", "1915", "1920"],
+                correct: 0,
+                explanation: "O Grêmio Foot-Ball Porto Alegrense foi fundado em 15 de setembro de 1903 por Cândido Dias da Silva."
+            },
+            {
+                question: "Quantas vezes o Grêmio conquistou a Copa Libertadores da América?",
+                options: ["1 vez", "2 vezes", "3 vezes", "4 vezes"],
+                correct: 2,
+                explanation: "O Grêmio conquistou a Libertadores em 1983, 1995 e 2017, sendo um dos maiores campeões brasileiros da competição."
+            },
+            {
+                question: "Qual é o nome oficial do estádio do Grêmio?",
+                options: ["Estádio Olímpico", "Arena do Grêmio", "Estádio Beira-Rio", "Arena Tricolor"],
+                correct: 1,
+                explanation: "A Arena do Grêmio foi inaugurada em 2012 e tem capacidade para cerca de 55 mil torcedores."
+            },
+            {
+                question: "Quem é o maior artilheiro da história do Grêmio?",
+                options: ["Renato Gaúcho", "Alcindo", "Jardel", "Everaldo"],
+                correct: 1,
+                explanation: "Alcindo marcou 242 gols pelo Grêmio entre 1968 e 1981, sendo o maior artilheiro da história do clube."
+            },
+            {
+                question: "Em que ano o Grêmio conquistou o Mundial Interclubes?",
+                options: ["1981", "1983", "1995", "2017"],
+                correct: 1,
+                explanation: "O Grêmio venceu o Mundial Interclubes em 1983, derrotando o Hamburgo da Alemanha por 2 a 1."
+            },
+            {
+                question: "Qual é o mascote oficial do Grêmio?",
+                options: ["Mosqueteiro", "Tricolor", "Imortal", "Gaúcho"],
+                correct: 0,
+                explanation: "O Mosqueteiro é o mascote oficial do Grêmio desde 1946, representando coragem e determinação."
+            },
+            {
+                question: "Quantos títulos brasileiros o Grêmio possui?",
+                options: ["1", "2", "3", "4"],
+                correct: 1,
+                explanation: "O Grêmio conquistou o Campeonato Brasileiro em 1981 e 1996."
+            },
+            {
+                question: "Qual jogador é conhecido como 'Ídolo Imortal' do Grêmio?",
+                options: ["Ronaldinho Gaúcho", "Renato Gaúcho", "Paulo Nunes", "Jardel"],
+                correct: 1,
+                explanation: "Renato Gaúcho é considerado o maior ídolo da história do Grêmio, tendo conquistado diversos títulos como jogador e técnico."
+            },
+            {
+                question: "Quantas Copas do Brasil o Grêmio conquistou?",
+                options: ["3", "4", "5", "6"],
+                correct: 2,
+                explanation: "O Grêmio venceu a Copa do Brasil em 1989, 1994, 1997, 2001 e 2016, sendo um dos maiores vencedores da competição."
+            },
+            {
+                question: "Qual é o clássico rival do Grêmio?",
+                options: ["Juventude", "Caxias", "Internacional", "Brasil de Pelotas"],
+                correct: 2,
+                explanation: "O Grenal, clássico entre Grêmio e Internacional, é um dos maiores clássicos do futebol brasileiro."
+            },
+            {
+                question: "Em que ano foi inaugurada a Arena do Grêmio?",
+                options: ["2010", "2012", "2014", "2016"],
+                correct: 1,
+                explanation: "A Arena do Grêmio foi inaugurada em 8 de dezembro de 2012, com vitória sobre o Hamburgo."
+            },
+            {
+                question: "Qual técnico comandou o Grêmio na conquista da Libertadores de 2017?",
+                options: ["Luiz Felipe Scolari", "Renato Gaúcho", "Felipão", "Tite"],
+                correct: 1,
+                explanation: "Renato Gaúcho, ídolo como jogador, conquistou a Libertadores de 2017 como técnico do Grêmio."
+            },
+            {
+                question: "Quantas vezes o Grêmio foi campeão gaúcho?",
+                options: ["Mais de 30", "Mais de 40", "Mais de 50", "Mais de 60"],
+                correct: 1,
+                explanation: "O Grêmio possui mais de 40 títulos do Campeonato Gaúcho, sendo o maior campeão estadual."
+            },
+            {
+                question: "Qual jogador do Grêmio ganhou a Bola de Ouro da FIFA?",
+                options: ["Renato Gaúcho", "Ronaldinho Gaúcho", "Jardel", "Anderson"],
+                correct: 1,
+                explanation: "Ronaldinho Gaúcho, revelado pelo Grêmio, conquistou a Bola de Ouro em 2004 e 2005."
+            },
+            {
+                question: "Qual é o apelido do Grêmio?",
+                options: ["Tricolor", "Imortal", "Ambos", "Nenhum"],
+                correct: 2,
+                explanation: "O Grêmio é conhecido como Tricolor (pelas cores) e Imortal (pela grandeza e tradição)."
+            },
+            {
+                question: "Em que ano o Grêmio conquistou sua primeira Libertadores?",
+                options: ["1981", "1983", "1989", "1995"],
+                correct: 1,
+                explanation: "A primeira Libertadores do Grêmio foi conquistada em 1983, com vitória sobre o Peñarol."
+            },
+            {
+                question: "Qual goleiro é ídolo histórico do Grêmio?",
+                options: ["Danrlei", "Mazaropi", "Eurico Lara", "Todos"],
+                correct: 3,
+                explanation: "Danrlei, Mazaropi e Eurico Lara são goleiros ídolos do Grêmio em diferentes épocas."
+            },
+            {
+                question: "Quantos gols Renato Gaúcho marcou pelo Grêmio?",
+                options: ["Mais de 100", "Mais de 150", "Mais de 200", "Mais de 250"],
+                correct: 1,
+                explanation: "Renato Gaúcho marcou 171 gols pelo Grêmio, sendo um dos maiores artilheiros da história."
+            },
+            {
+                question: "Qual foi o placar da final da Libertadores de 2017?",
+                options: ["1x0", "2x1", "3x1", "Pênaltis"],
+                correct: 2,
+                explanation: "O Grêmio venceu o Lanús por 3 a 1 no agregado (1x0 fora e 2x1 em casa) na final de 2017."
+            },
+            {
+                question: "Quem foi o primeiro presidente do Grêmio?",
+                options: ["Cândido Dias", "Carlos Luiz Bohrer", "Erico Lara", "Alberto Bins"],
+                correct: 1,
+                explanation: "Carlos Luiz Bohrer foi o primeiro presidente do Grêmio, eleito em 1903."
+            },
+            {
+                question: "Qual é a capacidade da Arena do Grêmio?",
+                options: ["45 mil", "50 mil", "55 mil", "60 mil"],
+                correct: 2,
+                explanation: "A Arena do Grêmio tem capacidade para aproximadamente 55 mil torcedores."
+            },
+            {
+                question: "Em que década o Grêmio conquistou mais títulos importantes?",
+                options: ["Anos 70", "Anos 80", "Anos 90", "Anos 2000"],
+                correct: 1,
+                explanation: "Nos anos 80, o Grêmio conquistou Brasileiro (1981), Libertadores e Mundial (1983), entre outros."
+            },
+            {
+                question: "Qual jogador do Grêmio foi artilheiro da Libertadores de 1995?",
+                options: ["Jardel", "Paulo Nunes", "Mário Jardel", "Arilson"],
+                correct: 0,
+                explanation: "Jardel foi artilheiro da Libertadores de 1995 com 12 gols, ajudando o Grêmio a conquistar o título."
+            },
+            {
+                question: "Quantas vezes o Grêmio foi vice-campeão brasileiro?",
+                options: ["3 vezes", "4 vezes", "5 vezes", "6 vezes"],
+                correct: 2,
+                explanation: "O Grêmio foi vice-campeão brasileiro em 1982, 1995, 2008, 2013 e 2023."
+            },
+            {
+                question: "Qual técnico comandou o Grêmio no título brasileiro de 1996?",
+                options: ["Luiz Felipe Scolari", "Felipão", "Ambos", "Nenhum"],
+                correct: 2,
+                explanation: "Luiz Felipe Scolari, conhecido como Felipão, comandou o Grêmio no título brasileiro de 1996."
+            },
+            {
+                question: "Qual é o hino oficial do Grêmio?",
+                options: ["Hino Tricolor", "Até a Pé Nós Iremos", "Hino do Imortal", "Hino Gaúcho"],
+                correct: 1,
+                explanation: "'Até a Pé Nós Iremos' é o hino oficial do Grêmio, composto por Lupicínio Rodrigues."
+            },
+            {
+                question: "Em que ano o Grêmio conquistou a Recopa Sul-Americana?",
+                options: ["2018", "2019", "2020", "Nunca conquistou"],
+                correct: 0,
+                explanation: "O Grêmio conquistou a Recopa Sul-Americana em 2018, após vencer a Libertadores de 2017."
+            },
+            {
+                question: "Qual jogador do Grêmio foi convocado para a Copa do Mundo de 2018?",
+                options: ["Luan", "Arthur", "Ambos", "Nenhum"],
+                correct: 2,
+                explanation: "Luan e Arthur foram convocados para a Seleção Brasileira na Copa do Mundo de 2018."
+            },
+            {
+                question: "Quantos títulos internacionais o Grêmio possui?",
+                options: ["5", "6", "7", "8"],
+                correct: 1,
+                explanation: "O Grêmio possui 6 títulos internacionais: 3 Libertadores, 1 Mundial, 1 Recopa e 1 Copa Sul."
+            },
+            {
+                question: "Qual é o maior público da Arena do Grêmio?",
+                options: ["50 mil", "55 mil", "60 mil", "65 mil"],
+                correct: 2,
+                explanation: "O maior público da Arena do Grêmio foi de aproximadamente 60 mil pessoas em jogos especiais."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        function loadQuestion() {
+            answered = false;
+            const question = questions[currentQuestionIndex];
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = questions.length;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('explanationContainer').classList.add('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+            
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn w-full text-left';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (answered) return;
+            answered = true;
+            
+            const question = questions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            buttons.forEach((button, index) => {
+                button.disabled = true;
+                if (index === question.correct) {
+                    button.classList.add('correct');
+                } else if (index === selectedIndex) {
+                    button.classList.add('incorrect');
+                }
+            });
+            
+            if (selectedIndex === question.correct) {
+                score++;
+                document.getElementById('currentScore').textContent = score;
+            }
+            
+            document.getElementById('explanationText').textContent = question.explanation;
+            document.getElementById('explanationContainer').classList.remove('hidden');
+            document.getElementById('nextBtn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('resultsContainer').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalTotal').textContent = questions.length;
+            
+            const percentage = (score / questions.length) * 100;
+            let message = '';
+            
+            if (percentage === 100) {
+                message = '🏆 PERFEITO! Você é um verdadeiro Imortal Tricolor!';
+            } else if (percentage >= 80) {
+                message = '⭐ EXCELENTE! Você conhece muito sobre o Grêmio!';
+            } else if (percentage >= 60) {
+                message = '👍 MUITO BOM! Você é um bom torcedor gremista!';
+            } else if (percentage >= 40) {
+                message = '📚 BOM TRABALHO! Continue estudando a história do Tricolor!';
+            } else {
+                message = '💙 CONTINUE ACOMPANHANDO! Há muito a aprender sobre o Grêmio!';
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+        
+        // Load first question on page load
+        loadQuestion();
+    </script>
+</body>
+</html>
